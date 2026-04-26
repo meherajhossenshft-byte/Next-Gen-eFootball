@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Efootball Tournament</title>
+</head>
+<body>
+
+<h2>Next Gen Efootball Tournament</h2>
+
+<input type="text" id="name" placeholder="Team Name"><br><br>
+<input type="text" id="phone" placeholder="Mobile Number"><br><br>
+<input type="text" id="gameid" placeholder="Game ID"><br><br>
+
+<select id="slot"></select><br><br>
+
+<button onclick="bookSlot()">Book Slot</button>
+
+<p id="status"></p>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+<script>
+  // 🔥 Firebase Config (তোমার দেওয়া ready config)
+  var firebaseConfig = {
+    apiKey: "AIzaSyDxLuASA4XzajzEY4vO19wkEA9ws35TDUc",
+    authDomain: "next-gen-efootball.firebaseapp.com",
+    projectId: "next-gen-efootball"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  var db = firebase.firestore();
+
+  // 🔥 64 slot auto generate (কিছু খুঁজতে হবে না)
+  let slotSelect = document.getElementById("slot");
+
+  for (let i = 1; i <= 64; i++) {
+    let option = document.createElement("option");
+    option.value = i;
+    option.text = "Slot " + i;
+    slotSelect.appendChild(option);
+  }
+
+  // 🔥 Booking system (unique lock)
+  function bookSlot() {
+    var slot = document.getElementById("slot").value;
+
+    db.collection("slots").doc(slot).get().then((doc) => {
+      if (doc.exists) {
+        document.getElementById("status").innerText = "Already Booked ❌";
+      } else {
+        db.collection("slots").doc(slot).set({
+          name: document.getElementById("name").value,
+          phone: document.getElementById("phone").value,
+          gameid: document.getElementById("gameid").value
+        });
+
+        document.getElementById("status").innerText = "Booked Successfully ✅";
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
