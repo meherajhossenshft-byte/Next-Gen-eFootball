@@ -1,64 +1,130 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Efootball Tournament</title>
+<meta charset="UTF-8">
+<title>Next Gen eFootball</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  font-family: Arial;
+  background: #0f0f0f;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+.box{
+  max-width: 420px;
+  margin: auto;
+  background: #1c1c1c;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+input, select, button{
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: none;
+}
+
+button{
+  background: #00ffcc;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
 </head>
+
 <body>
 
-<h2>Next Gen Efootball Tournament</h2>
+<div class="box">
+<h2>🏆 Next Gen eFootball</h2>
 
-<input type="text" id="name" placeholder="Team Name"><br><br>
-<input type="text" id="phone" placeholder="Mobile Number"><br><br>
-<input type="text" id="gameid" placeholder="Game ID"><br><br>
+<input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<input id="gameid" placeholder="Game ID">
 
-<select id="slot"></select><br><br>
+<select id="slot">
+<option value="arg">🇦🇷 Argentina</option>
+<option value="bra">🇧🇷 Brazil</option>
+<option value="fra">🇫🇷 France</option>
+<option value="ger">🇩🇪 Germany</option>
+<option value="eng">🏴 England</option>
+<option value="spa">🇪🇸 Spain</option>
+<option value="ita">🇮🇹 Italy</option>
+<option value="por">🇵🇹 Portugal</option>
+<option value="ned">🇳🇱 Netherlands</option>
+<option value="bel">🇧🇪 Belgium</option>
+<option value="usa">🇺🇸 USA</option>
+<option value="jpn">🇯🇵 Japan</option>
+<option value="kor">🇰🇷 South Korea</option>
+<option value="chn">🇨🇳 China</option>
+<option value="ban">🇧🇩 Bangladesh</option>
+<option value="pak">🇵🇰 Pakistan</option>
+<option value="ind">🇮🇳 India</option>
+<option value="sau">🇸🇦 Saudi Arabia</option>
+<option value="uae">🇦🇪 UAE</option>
+<option value="egy">🇪🇬 Egypt</option>
+<option value="mar">🇲🇦 Morocco</option>
+<option value="nga">🇳🇬 Nigeria</option>
+<option value="gha">🇬🇭 Ghana</option>
+<option value="rus">🇷🇺 Russia</option>
+<option value="ukr">🇺🇦 Ukraine</option>
+<option value="srb">🇷🇸 Serbia</option>
+<option value="cro">🇭🇷 Croatia</option>
+<option value="tur">🇹🇷 Turkey</option>
+<option value="swe">🇸🇪 Sweden</option>
+<option value="nor">🇳🇴 Norway</option>
+<option value="den">🇩🇰 Denmark</option>
+<option value="fin">🇫🇮 Finland</option>
+</select>
 
 <button onclick="bookSlot()">Book Slot</button>
 
 <p id="status"></p>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
 
 <script>
-  // 🔥 Firebase Config (তোমার দেওয়া ready config)
-  var firebaseConfig = {
-    apiKey: "AIzaSyDxLuASA4XzajzEY4vO19wkEA9ws35TDUc",
-    authDomain: "next-gen-efootball.firebaseapp.com",
-    projectId: "next-gen-efootball"
-  };
+var firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID"
+};
 
-  firebase.initializeApp(firebaseConfig);
-  var db = firebase.firestore();
+firebase.initializeApp(firebaseConfig);
+var db = firebase.firestore();
 
-  // 🔥 64 slot auto generate (কিছু খুঁজতে হবে না)
-  let slotSelect = document.getElementById("slot");
+function bookSlot(){
+  let name = document.getElementById("name").value;
+  let phone = document.getElementById("phone").value;
+  let gameid = document.getElementById("gameid").value;
+  let slot = document.getElementById("slot").value;
 
-  for (let i = 1; i <= 64; i++) {
-    let option = document.createElement("option");
-    option.value = i;
-    option.text = "Slot " + i;
-    slotSelect.appendChild(option);
+  if(name=="" || phone=="" || gameid==""){
+    document.getElementById("status").innerText = "❌ Fill all fields";
+    return;
   }
 
-  // 🔥 Booking system (unique lock)
-  function bookSlot() {
-    var slot = document.getElementById("slot").value;
-
-    db.collection("slots").doc(slot).get().then((doc) => {
-      if (doc.exists) {
-        document.getElementById("status").innerText = "Already Booked ❌";
-      } else {
-        db.collection("slots").doc(slot).set({
-          name: document.getElementById("name").value,
-          phone: document.getElementById("phone").value,
-          gameid: document.getElementById("gameid").value
-        });
-
-        document.getElementById("status").innerText = "Booked Successfully ✅";
-      }
-    });
-  }
+  db.collection("slots").doc(slot).get().then(doc=>{
+    if(doc.exists){
+      document.getElementById("status").innerText = "❌ Already Booked";
+    }else{
+      db.collection("slots").doc(slot).set({
+        name:name,
+        phone:phone,
+        gameid:gameid
+      }).then(()=>{
+        document.getElementById("status").innerText = "✅ Booked Successfully";
+      });
+    }
+  });
+}
 </script>
 
 </body>
